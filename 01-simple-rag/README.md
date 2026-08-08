@@ -16,7 +16,7 @@ A minimal proof-of-concept for **Retrieval-Augmented Generation** using:
 
 1. **Docker** — for the PostgreSQL/pgvector container
 2. **Ollama** — install from [ollama.com](https://ollama.com)
-3. **Python 3.11+**
+3. **Python 3.12+**
 
 ---
 

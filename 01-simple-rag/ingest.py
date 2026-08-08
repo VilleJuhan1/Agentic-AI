@@ -10,10 +10,7 @@ import sys
 import os
 from pathlib import Path
 
-from langchain_community.document_loaders import (
-    DirectoryLoader,
-    TextLoader,
-)
+from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_ollama import OllamaEmbeddings
 from langchain_postgres.vectorstores import PGVector
@@ -25,6 +22,31 @@ import config
 console = Console()
 
 DOCS_DIR = Path(__file__).parent / "docs"
+
+
+# ── Document loaders (native replacements for langchain-community) ──
+
+
+def load_text_file(file_path: Path) -> Document:
+    """Load a single text file into a LangChain Document."""
+    with open(file_path, "r", encoding="utf-8") as f:
+        content = f.read()
+    return Document(page_content=content, metadata={"source": str(file_path)})
+
+
+def load_directory(directory: Path, glob_pattern: str = "**/*.*") -> list[Document]:
+    """Recursively load all files from a directory into Documents."""
+    documents = []
+    for file in sorted(directory.glob(glob_pattern)):
+        if file.is_file():
+            try:
+                documents.append(load_text_file(file))
+            except (UnicodeDecodeError, OSError) as e:
+                console.print(f"  [yellow]⚠ Skipping {file.name}:[/] {e}")
+    return documents
+
+
+# ── Setup helpers ───────────────────────────────────────
 
 
 def get_embeddings() -> OllamaEmbeddings:
@@ -49,8 +71,7 @@ def load_documents(path: str | None = None):
     """Load documents from a file or the default docs/ directory."""
     if path and os.path.isfile(path):
         console.print(f"[cyan]Loading single file:[/] {path}")
-        loader = TextLoader(path, encoding="utf-8")
-        return loader.load()
+        return [load_text_file(Path(path))]
 
     if not DOCS_DIR.exists():
         DOCS_DIR.mkdir(parents=True, exist_ok=True)
@@ -61,14 +82,7 @@ def load_documents(path: str | None = None):
         sys.exit(0)
 
     console.print(f"[cyan]Loading documents from:[/] {DOCS_DIR}")
-    loader = DirectoryLoader(
-        str(DOCS_DIR),
-        glob="**/*.*",
-        loader_cls=TextLoader,
-        loader_kwargs={"encoding": "utf-8"},
-        show_progress=True,
-    )
-    docs = loader.load()
+    docs = load_directory(DOCS_DIR)
 
     if not docs:
         console.print("[yellow]No documents found in docs/ — nothing to ingest.")
