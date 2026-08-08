@@ -1,0 +1,29 @@
+# RAG Best Practices
+
+## Chunking Strategy
+- Use RecursiveCharacterTextSplitter for general-purpose text
+- Chunk sizes of 500–1500 tokens work best for most models
+- Overlap of 10–20% prevents losing context at chunk boundaries
+- Consider semantic chunking for structured documents
+
+## Embedding Model Selection
+- Use models trained specifically for retrieval (e.g., nomic-embed-text, bge)
+- Match the embedding model dimension to your vector store configuration
+- Re-embed all documents when changing the embedding model
+
+## Retrieval Tuning
+- Start with k=4 retrieved documents and adjust based on results
+- Use Maximum Marginal Relevance (MMR) to increase diversity
+- Apply metadata filtering to narrow the search scope
+- Consider hybrid search (keyword + semantic) for better recall
+
+## Prompt Engineering for RAG
+- Always instruct the model to use the provided context
+- Include source attribution instructions
+- Tell the model to say "I don't know" when context is insufficient
+- Format context clearly with separators between chunks
+
+## Evaluation
+- Use RAGAS framework for automated RAG evaluation
+- Key metrics: faithfulness, answer relevancy, context precision, context recall
+- Always maintain a golden test set for regression testing

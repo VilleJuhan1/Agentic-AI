@@ -1,0 +1,39 @@
+# LangChain Framework Overview
+
+LangChain is a framework for developing applications powered by large language models (LLMs).
+It provides modular abstractions for working with LLMs, prompts, chains, agents, memory,
+and retrieval systems.
+
+## Key Concepts
+
+### Chains
+Chains are sequences of calls — to an LLM, a tool, or a data preprocessing step.
+LangChain Expression Language (LCEL) lets you compose chains declaratively using
+the pipe operator (`|`).
+
+### Agents
+Agents use an LLM to decide which actions to take. They have access to a set of tools
+and can reason about which tool to invoke based on user input.
+
+### Retrieval-Augmented Generation (RAG)
+RAG combines a retriever (e.g., a vector store search) with a generator (LLM).
+The retriever finds relevant documents, which are then passed as context to the LLM
+so it can ground its answers in real data.
+
+### Vector Stores
+Vector stores hold embeddings of documents and support similarity search.
+Popular options include pgvector (PostgreSQL), Chroma, FAISS, and Pinecone.
+
+## Architecture Patterns
+
+### Stuff Chain
+The simplest RAG pattern: all retrieved documents are "stuffed" into a single prompt.
+Works well when the total context fits within the model's context window.
+
+### Map-Reduce Chain
+For large document sets: each document is processed independently (map step),
+then results are combined (reduce step).
+
+### Conversational RAG
+Adds chat history to the RAG pipeline so the model can handle follow-up questions
+and maintain context across turns.
